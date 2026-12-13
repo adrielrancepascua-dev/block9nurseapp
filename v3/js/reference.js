@@ -17,7 +17,8 @@ export async function loadReference() {
   if (index) return index;
   await Promise.all([
     '/assets/otc-data.js', '/assets/iv-drug-study.js', '/assets/lab-values.js',
-    '/assets/abbreviations.js', '/assets/sizes.js', '/assets/clinical-calculators.js'
+    '/assets/abbreviations.js', '/assets/sizes.js', '/assets/clinical-calculators.js',
+    '/assets/interpretation-content.js', '/assets/vitals-engine.js', '/assets/scale-rubrics.js'
   ].map(loadScript));
 
   const entries = [];
@@ -73,44 +74,101 @@ export function getEntry(key) {
 }
 
 /* Detail sheets ------------------------------------------------------------ */
+// Field for field the same as the current app's detail views, with the same copy text.
 const row = (label, value, cls = '') => value ? `<div class="${cls}"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>` : '';
+const join = (...parts) => parts.filter(Boolean).join(' ');
+const SAFETY = { hypertension: 'Hypertension', diabetes: 'Diabetes', asthma: 'Asthma', copd: 'COPD', ckd: 'CKD', pregnancy: 'Pregnancy', liver_disease: 'Liver disease' };
+
+function safetyHtml(map) {
+  if (!map) return '';
+  const cells = Object.entries(map).map(([k, v]) => {
+    const t = String(v);
+    const cls = /contra/i.test(t) ? 'bad' : /caution|avoid/i.test(t) ? 'warn' : 'ok';
+    return `<li class="${cls}"><span>${esc(SAFETY[k] || k)}</span><b>${esc(t.replace(/^⚠️\s*/, ''))}</b></li>`;
+  }).join('');
+  return `<div class="safety"><p class="eyebrow">Condition safety</p><ul>${cells}</ul></div>`;
+}
+
+const more = (inner) => inner ? `<details class="more"><summary>Full details</summary><dl class="kv">${inner}</dl></details>` : '';
+
+export function copyText(entry) {
+  const it = entry.item;
+  if (entry.type === 'iv') {
+    return [`Drug study: ${it.name}`, `Classification: ${it.drugClass}`, `Brands: ${it.ph_brands.join(', ')}`, `Mechanism: ${it.mechanism}`,
+      `Indications: ${it.indications}`, `Contraindications: ${it.contraindications}`, `Adverse effects: ${it.adverse}`, `Preparation: ${it.prep}`,
+      `Rate: ${it.rate}`, `Compatibility: ${it.compatibility}`, `Before: ${it.before}`, `During: ${it.during}`, `After: ${it.after}`,
+      `Monitoring: ${it.monitoring}`, `Interactions: ${it.interactions}`, `Antidote: ${it.antidote}`, `Evaluation: ${it.evaluation}`,
+      `Teaching: ${it.teaching}`, 'Study reference only. The written order and ward protocol decide the dose, dilution, and rate.'].join('\n');
+  }
+  if (entry.type === 'otc') {
+    const info = it.additionalInfo || {};
+    return [`Medicine: ${it.name}`, `Brands: ${(it.ph_brands || []).join(', ')}`, `Uses: ${it.uses}`, `When to Give: ${it.whenToGive}`,
+      `Contraindications: ${it.contraindications}`, info.drugClass ? `Drug Class: ${info.drugClass}` : ''].filter(Boolean).join('\n');
+  }
+  if (entry.type === 'lab') {
+    const targets = (Array.isArray(it.targets) ? it.targets : []).map((t) => `${t.label}: ${t.range}${t.note ? ' — ' + t.note : ''}`);
+    return [`${it.name} (${it.abbrev})`, `Usual range: ${it.adultRange}${it.rangeNote ? ' (' + it.rangeNote + ')' : ''}`, ...targets,
+      `High: ${it.high}`, `Low: ${it.low}`, `Nursing: ${it.nursing}`, 'NursePath learning reference — confirm with CI and the lab slip.'].join('\n');
+  }
+  if (entry.type === 'abbr') return [`${it.abbrev}: ${it.meaning}`, it.where ? `Where: ${it.where}` : '', it.caution ? `${it.danger ? 'Write it out' : 'Watch'}: ${it.caution}` : ''].filter(Boolean).join('\n');
+  return [`${it.name}: ${it.spec}`, it.use ? `Use: ${it.use}` : '', it.angle ? `Angle: ${it.angle}` : '', it.color ? `Hub: ${it.color}` : '', it.note ? `Watch: ${it.note}` : ''].filter(Boolean).join('\n');
+}
 
 export function detailHtml(entry) {
   const it = entry.item;
   const t = TYPES[entry.type];
-  let head = `<p class="eyebrow">${esc(t.one)}</p><h2 id="sheet-title">${esc(entry.title)}</h2>`;
+  let head = `<p class="eyebrow">${esc(t.one)}</p><h2 id="sheet-title">${esc(entry.type === 'lab' ? it.name : entry.title)}</h2>`;
   let body = '';
-  let actions = '';
+  let extra = '';
+  let actions = `<button class="btn ghost" data-copy-ref="${esc(entry.key)}">Copy quick reference</button>`;
 
   if (entry.type === 'iv') {
+    const alertLine = it.highAlert ? 'High-alert medication. Read the label, dose, and rate aloud before you give it.' : 'Confirm the five rights before you give it.';
     head += `<p class="meta">${esc(it.drugClass)}${it.highAlert ? '<span class="badge">High alert</span>' : ''}</p>`;
-    body = row('Brands (PH)', it.ph_brands.join(', ')) + row('Uses', it.uses) + row('Preparation', it.prep) + row('Rate', it.rate)
-      + row('Compatibility', it.compatibility) + row('Before', it.before) + row('During', it.during) + row('After', it.after)
-      + row('Monitor', it.monitoring) + row('Antidote', it.antidote && it.antidote !== 'None.' ? it.antidote : '');
-    actions = `<button class="btn" data-drugstudy="${esc(entry.key)}">Make drug study</button>`;
+    body = row('PH brands', it.ph_brands.join(', ')) + row('Why', it.uses) + row('Give', it.rate) + row('Before', it.before) + row('Check', alertLine, it.highAlert ? 'warn' : '')
+      + row('Why it is given', join(it.uses, it.indications, it.mechanism)) + row('How you give it', join(it.prep, it.rate, it.compatibility))
+      + row('Before you give it', join(it.before, it.contraindications), 'warn') + row('While it is running', join(it.during, it.adverse, it.monitoring))
+      + row('After the dose', join(it.after, it.evaluation, it.teaching)) + row('If something goes wrong', join(it.antidote, it.interactions));
+    extra = more(row('Classification', it.drugClass) + row('Mechanism', it.mechanism) + row('Indications', it.indications) + row('Contraindications', it.contraindications, 'warn')
+      + row('Adverse effects', it.adverse, 'warn') + row('Preparation', it.prep) + row('Rate', it.rate) + row('Compatibility', it.compatibility)
+      + row('Before', it.before) + row('During', it.during) + row('After', it.after) + row('Monitoring', it.monitoring) + row('Interactions', it.interactions, 'warn')
+      + row('Antidote', it.antidote) + row('Evaluation', it.evaluation) + row('Patient teaching', it.teaching));
+    actions = `<button class="btn" data-drugstudy="${esc(entry.key)}">Make drug study</button>` + actions;
   } else if (entry.type === 'otc') {
     const a = it.additionalInfo || {};
-    head += `<p class="meta">${esc(a.drugClass || '')}</p>`;
-    body = row('Brands (PH)', (it.ph_brands || []).join(', ')) + row('Uses', it.uses) + row('When to give', it.whenToGive)
-      + row('Usual dose', a.dosing) + row('Watch out', it.contraindications, 'warn');
-    actions = `<button class="btn" data-drugstudy="${esc(entry.key)}">Make drug study</button>`;
+    const nursing = a.nursingConsiderations ? String(a.nursingConsiderations).split('.')[0] : 'Check duplicates, allergies, pregnancy, and organ impairment before you cite this as reference.';
+    head += `<p class="meta">${esc(a.drugClass || 'OTC medicine')}</p>`;
+    body = row('PH brands', (it.ph_brands || []).join(', ')) + row('Use', it.uses) + row('Caution', it.contraindications, 'warn')
+      + row('Nursing check', nursing.trim().slice(0, 180) + (nursing.length > 180 ? '…' : '')) + row('Origin', it.origin) + row('When to give', it.whenToGive);
+    extra = safetyHtml(a.conditionSafetyExpanded || it.conditionSafety) + more(row('Generics', (a.genericNames || []).join(', ')) + row('Drug class', a.drugClass)
+      + row('Uses', a.usesExpanded) + row('Mechanism', a.mechanismOfAction) + row('Origin', a.originExpanded) + row('PK', a.pharmacokinetics)
+      + row('Dosing', a.dosing) + row('When to give', a.whenToGiveExpanded) + row('Side effects', a.sideEffects)
+      + row('Cautions', a.contraindicationsExpanded, 'warn') + row('Interactions', a.drugInteractions, 'warn')
+      + row('Nursing', a.nursingConsiderations) + row('Teach', a.patientEducation));
+    actions = `<button class="btn" data-drugstudy="${esc(entry.key)}">Make drug study</button>` + actions;
   } else if (entry.type === 'lab') {
-    head += `<p class="meta">${esc(it.panel)} · ${esc(it.specimen)}</p>`;
-    body = row('Adult range', it.adultRange) + row('High', it.high) + row('Low', it.low) + row('Nursing', it.nursing) + row('Note', it.notes);
+    const fx = (window.NursePathLabBody || {})[it.id] || [];
+    const targets = Array.isArray(it.targets) ? it.targets : [];
+    head += `<p class="meta">${esc(it.abbrev)} · ${esc(it.panel)} · ${esc([it.specimen, it.units].filter(Boolean).join(' · '))}</p>`;
+    body = `<div class="hero-range"><span>${targets.length ? 'Usual range' : 'Normal range'}</span><b>${esc(it.adultRange)}</b>${targets.length && it.rangeNote ? `<em>${esc(it.rangeNote)}</em>` : ''}</div>`
+      + targets.map((x) => row(x.label, `${x.range}${x.note ? '\n' + x.note : ''}`)).join('')
+      + row('Too high: why', it.high) + row('Too high: in the body', fx[0]) + row('Too low: why', it.low) + row('Too low: in the body', fx[1])
+      + row('How to test', [it.specimen ? 'Specimen: ' + it.specimen : '', it.notes].filter(Boolean).join('. ')) + row('Nursing watch', it.nursing);
   } else if (entry.type === 'abbr') {
     head += `<p class="meta">${esc(it.meaning)}${it.danger ? '<span class="badge">Do not use</span>' : ''}</p>`;
-    body = row('Seen in', it.where) + row('Write instead', it.caution, 'warn');
+    body = row('Where you see it', it.where) + row(it.danger ? 'Write it out' : 'Watch', it.caution, it.danger ? 'warn' : '');
   } else if (entry.type === 'size') {
-    head += `<p class="meta">${esc(it.spec)}</p>`;
-    body = row('Use', it.use) + row('Angle', it.angle) + row('Hub color', it.color) + row('Note', it.note);
+    head += `<p class="meta">${esc(it.spec)}${it.swatch ? `<span class="swatch" style="background:${esc(it.swatch)}"></span>Hub: ${esc(it.color)}` : ''}</p>`;
+    body = row('Use', it.use) + row('Insertion angle', it.angle) + row('Watch', it.note, 'warn');
   }
 
-  const foot = entry.type === 'lab' ? 'Typical adult textbook range. The lab printout and your CI win.'
-    : entry.type === 'size' ? 'The package label and your CI win.'
-      : entry.type === 'abbr' ? 'Hospital policy and the written-out order win.'
-        : 'Study reference. The written order and ward protocol decide the dose and rate.';
+  const foot = entry.type === 'lab' ? 'Teaching ranges. Confirm with the printed slip and your CI.'
+    : entry.type === 'size' ? 'Package print, the order, and the CI always win. Hub colors are memory aids.'
+      : entry.type === 'abbr' ? 'Hospital policy and the written-out order always win.'
+        : entry.type === 'otc' ? 'Learning reference. Apply your own judgment and confirm with your CI or ward protocol.'
+          : 'Study reference only. The written order and ward protocol decide the dose, dilution, and rate.';
 
-  return `${head}<dl class="kv">${body}</dl><p class="note">${esc(foot)}</p>${actions ? `<div class="sheet-actions">${actions}</div>` : ''}`;
+  return `${head}<dl class="kv">${body}</dl>${extra}<p class="note">${esc(foot)}</p><div class="sheet-actions">${actions}</div>`;
 }
 
 /* Drug study --------------------------------------------------------------- */

@@ -5,7 +5,7 @@ import {
   DAILY_SIZE, TOPICS, loadBank, dailyIds, record, isCorrect, correctSet, conceptFor,
   liveStreak, mistakeItems, readiness
 } from './practice.js';
-import { TYPES, loadReference, search, getEntry, detailHtml, drugStudyHtml, drugStudyText, ORDER_FIELDS } from './reference.js';
+import { TYPES, loadReference, search, getEntry, detailHtml, copyText, drugStudyHtml, drugStudyText, ORDER_FIELDS } from './reference.js';
 import { CALCS, calcHtml, bindCalc } from './calc.js';
 
 const view = document.getElementById('view');
@@ -318,6 +318,12 @@ function renderResults() {
 /* Duty --------------------------------------------------------------------- */
 let dutyQuery = '';
 let dutyType = '';
+let dutySub = '';
+// Second-row filters, same as the current app's chips.
+const SUBS = {
+  abbr: { chips: [['danger', 'Do not use'], ['chart', 'Charting'], ['orders', 'Orders'], ['routes', 'Routes'], ['labs', 'Labs']], test: (it, id) => (id === 'danger' ? it.danger : it.group === id) },
+  size: { chips: [['needles', 'Needles'], ['syringes', 'Syringes'], ['iv', 'IV cannulas'], ['tubes', 'Tubes']], test: (it, id) => it.family === id }
+};
 
 async function renderDuty() {
   view.innerHTML = `
@@ -348,10 +354,11 @@ function drawDutyResults() {
   if (!host) return;
   if (!dutyQuery && !dutyType) {
     host.innerHTML = `
-      <div class="section-h"><h2>Calculators</h2><span>Works offline</span></div>
+      ${[['duty', 'On duty', 'Works offline'], ['scores', 'Scores', '']].map(([g, h, s]) => `
+      <div class="section-h"><h2>${h}</h2><span>${s}</span></div>
       <div class="grid2">
-        ${CALCS.map((c) => `<button class="tool" data-calc-open="${c.id}">${c.tag ? `<span class="tag ${c.tag === 'Most used' ? 'warm' : ''}">${esc(c.tag)}</span>` : ''}<b>${esc(c.title)}</b><span>${esc(c.blurb)}</span></button>`).join('')}
-      </div>
+        ${CALCS.filter((c) => c.group === g).map((c) => `<button class="tool" data-calc-open="${c.id}">${c.tag ? `<span class="tag ${c.tag === 'Most used' ? 'warm' : ''}">${esc(c.tag)}</span>` : ''}<b>${esc(c.title)}</b><span>${esc(c.blurb)}</span></button>`).join('')}
+      </div>`).join('')}
       <div class="section-h"><h2>Drug study in one tap</h2></div>
       <div class="card list-card">
         <button class="li" data-type-jump="iv"><span class="ico warm">DS</span><span><span class="t">Make a drug study</span><br><span class="s">Pick an IV or OTC drug, then tap “Make drug study”. Copy it or print it.</span></span><span class="chev" aria-hidden="true">›</span></button>
@@ -363,14 +370,17 @@ function drawDutyResults() {
     return;
   }
 
-  const results = search(dutyQuery, dutyType);
+  const sub = SUBS[dutyType];
+  const subRow = sub ? `<div class="chips sub" role="group" aria-label="Narrow">${sub.chips.map(([id, label]) => `<button data-sub="${id}" aria-pressed="${dutySub === id}">${esc(label)}</button>`).join('')}</div>` : '';
+  let results = search(dutyQuery, dutyType);
+  if (sub && dutySub) results = results.filter((e) => sub.test(e.item, dutySub));
   if (!results.length) {
-    host.innerHTML = `<p class="empty">No match for “${esc(dutyQuery)}”. Try the generic name or a shorter word.</p>`;
+    host.innerHTML = subRow + `<p class="empty">${dutyQuery ? `No match for “${esc(dutyQuery)}”. Try the generic name or a shorter word.` : 'Nothing here.'}</p>`;
     return;
   }
   const groups = {};
   results.forEach((e) => { (groups[e.type] = groups[e.type] || []).push(e); });
-  host.innerHTML = Object.keys(TYPES).filter((k) => groups[k]).map((k) => `
+  host.innerHTML = subRow + Object.keys(TYPES).filter((k) => groups[k]).map((k) => `
     <div class="result-group">
       <div class="section-h" style="margin-top:4px"><h2>${TYPES[k].label}</h2><span class="num">${groups[k].length}</span></div>
       <div class="card list-card">
@@ -385,14 +395,20 @@ view.addEventListener('click', (e) => {
   if (document.body.classList.contains('quiz-mode')) return;
   const chip = e.target.closest('[data-type]');
   if (chip && chip.closest('.chips')) {
-    dutyType = chip.dataset.type;
+    dutyType = chip.dataset.type; dutySub = '';
     view.querySelectorAll('.chips [data-type]').forEach((b) => b.setAttribute('aria-pressed', String(b === chip)));
+    drawDutyResults();
+    return;
+  }
+  const subBtn = e.target.closest('[data-sub]');
+  if (subBtn) {
+    dutySub = dutySub === subBtn.dataset.sub ? '' : subBtn.dataset.sub;
     drawDutyResults();
     return;
   }
   const jump = e.target.closest('[data-type-jump]');
   if (jump) {
-    dutyType = jump.dataset.typeJump;
+    dutyType = jump.dataset.typeJump; dutySub = '';
     view.querySelectorAll('.chips [data-type]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === dutyType)));
     drawDutyResults();
     window.scrollTo(0, 0);
@@ -418,6 +434,12 @@ view.addEventListener('click', (e) => {
 sheet.addEventListener('click', async (e) => {
   const ds = e.target.closest('[data-drugstudy]');
   if (ds) { const en = getEntry(ds.dataset.drugstudy); if (en) openSheet(drugStudyHtml(en)); return; }
+  const ref = e.target.closest('[data-copy-ref]');
+  if (ref) {
+    const en = getEntry(ref.dataset.copyRef);
+    try { await navigator.clipboard.writeText(copyText(en)); toast('Copied'); } catch (err) { toast('Copy blocked. Long-press to select instead.'); }
+    return;
+  }
   const cp = e.target.closest('[data-copy-ds]');
   if (cp) {
     const en = getEntry(cp.dataset.copyDs);
@@ -462,7 +484,7 @@ function renderMe() {
       </section>
 
       <section class="card list-card">
-        <a class="li" href="/"><span class="ico">v2</span><span><span class="t">Open the current NursePath</span><br><span class="s">Vital signs, Braden, Rule of Nines and the full tool set</span></span><span class="chev" aria-hidden="true">›</span></a>
+        <a class="li" href="/"><span class="ico">v2</span><span><span class="t">Open the current NursePath</span><br><span class="s">The full current version, with Study mode lessons</span></span><span class="chev" aria-hidden="true">›</span></a>
         <button class="li" data-reset><span class="ico bad">↺</span><span class="t">Reset my practice progress</span></button>
       </section>
     </div>`;

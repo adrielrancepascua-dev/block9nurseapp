@@ -546,6 +546,7 @@
   }
 
   window.labDatabase = labDatabase;
+  window.NursePathLabBody = bodyEffect; // "In the body" lines, read by v3
   window.renderLabList = renderLabList;
   window.showLabDetail = showLabDetail;
   window.hideLabDetail = hideLabDetail;
