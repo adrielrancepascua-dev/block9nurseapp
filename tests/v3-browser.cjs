@@ -81,12 +81,45 @@ async function answer(page, { right }) {
     assert.match(copied, /NURSING RESPONSIBILITIES/);
     await page.keyboard.press('Escape');
 
+    // Reference parity: full IV fields, copy text, lab body effects, abbreviation filter, OTC safety.
+    await page.click('[data-entry="iv:vancomycin"]');
+    const ivSheet = await page.textContent('.sheet');
+    assert.match(ivSheet, /If something goes wrong/);
+    assert.match(ivSheet, /Full details/);
+    await page.click('[data-copy-ref]');
+    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^Drug study: Vancomycin[\s\S]*Teaching:/);
+    await page.keyboard.press('Escape');
+    await page.fill('#duty-q', 'potassium');
+    await page.click('[data-entry^="lab:"]');
+    const labSheet = await page.textContent('.sheet');
+    assert.match(labSheet, /Too high: in the body/);
+    assert.match(labSheet, /How to test/);
+    await page.click('[data-copy-ref]');
+    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Usual range:[\s\S]*confirm with CI and the lab slip/);
+    await page.keyboard.press('Escape');
+    await page.fill('#duty-q', '');
+    await page.click('.chips [data-type="abbr"]');
+    await page.click('[data-sub="danger"]');
+    const badges = await page.$$eval('#duty-results [data-entry]', (els) => els.map((el) => el.textContent.includes('Do not use')));
+    assert.ok(badges.length > 3 && badges.every(Boolean), 'Do not use filter shows only dangerous forms');
+    await page.click('.chips [data-type=""]');
+    await page.fill('#duty-q', 'paracetamol');
+    await page.click('[data-entry^="otc:"]');
+    const otcSheet = await page.textContent('.sheet');
+    assert.match(otcSheet, /Condition safety/);
+    assert.match(otcSheet, /Nursing check/);
+    await page.keyboard.press('Escape');
+    await page.fill('#duty-q', '');
+    await page.click('.chips [data-type=""]');
+
     // Calculator: 1000 mL over 8 h at 20 gtt/mL is 42 gtt/min.
     await page.fill('#duty-q', '');
     await page.click('[data-calc-open="iv"]');
     await page.fill('#iv-vol', '1000');
     await page.fill('#iv-hrs', '8');
-    assert.match(await page.textContent('[data-calc-out]'), /42 gtt\/min/);
+    assert.match(await page.textContent('.sheet [data-out]'), /21 gtt\/min/, 'default macro set is 10 gtt/mL');
+    await page.selectOption('#iv-df', '20');
+    assert.match(await page.textContent('.sheet [data-out]'), /42 gtt\/min/);
 
     await page.keyboard.press('Escape');
 
@@ -94,7 +127,7 @@ async function answer(page, { right }) {
     await page.click('[data-calc-open="aog"]');
     await page.fill('#aog-lmp', '2026-04-03');
     await page.fill('#aog-on', '2026-12-13');
-    const aog = await page.textContent('[data-calc-out]');
+    const aog = await page.textContent('.sheet [data-out]');
     assert.match(aog, /36w 2d/);
     assert.match(aog, /3rd trimester/);
     assert.match(aog, /January 8, 2027/);
@@ -106,9 +139,23 @@ async function answer(page, { right }) {
     assert.doesNotMatch(aog, /Late term/);
     await page.keyboard.press('Escape');
 
+    // Vitals: same engine as the current app; a fever with tachycardia is flagged.
+    await page.click('[data-calc-open="vitals"]');
+    for (const [id, v] of [['v-sys', '120'], ['v-dia', '80'], ['v-temp', '38.6'], ['v-hr', '118'], ['v-rr', '22'], ['v-age', '30']]) await page.fill('#' + id, v);
+    await page.waitForSelector('.vitals-result .np-interp, .vitals-result [class*="np-interp"]');
+    assert.match(await page.textContent('.vitals-result'), /fever|febrile|tachy/i);
+    await page.keyboard.press('Escape');
+
+    // Rule of Nines: full anterior and posterior trunk is 36%.
+    await page.click('[data-calc-open="ron"]');
+    const ronIds = await page.$$eval('[data-ron]', (els) => [...new Set(els.map((el) => el.dataset.ron))]);
+    for (const id of ['chest', 'back']) await page.click(`[data-ron="${id}"][data-v="1"]`);
+    assert.match(await page.textContent('.sheet [data-out]'), /36/);
+    await page.keyboard.press('Escape');
+
     assert.deepEqual(errors, []);
     assert.deepEqual(external, [], 'v3 makes no outside requests');
-    console.log('v3: daily ten, streak, mistakes, typo search, drug study copy, and IV calculator pass offline.');
+    console.log('v3: daily ten, streak, mistakes, typo search, drug study copy, reference detail parity, IV, AOG, vitals and burns pass offline.');
   } finally {
     if (browser) await browser.close();
     await new Promise((resolve) => server.close(resolve));

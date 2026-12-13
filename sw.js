@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nursepath-v2.4.45';
+const CACHE_NAME = 'nursepath-v2.4.46';
 
 // Paths relative to this script so the app works when hosted in a subdirectory (e.g. university pages).
 const BASE = new URL('./', self.location);
@@ -23,6 +23,8 @@ const STATIC_ASSETS = [
   new URL('assets/clinical-calculators.js', BASE).href,
   new URL('assets/iv-drug-study.js', BASE).href,
   new URL('assets/otc-data.js', BASE).href,
+  new URL('assets/vitals-engine.js', BASE).href,
+  new URL('assets/scale-rubrics.js', BASE).href,
   new URL('assets/tool-content.js', BASE).href,
   new URL('assets/interpretation-content.js', BASE).href,
   new URL('assets/study-drills.js', BASE).href,
