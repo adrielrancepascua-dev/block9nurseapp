@@ -21,7 +21,7 @@ function createPreviewServer() {
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       const relative = pathname.replace(/^\/+/, '') || 'index.html';
-      const allowed = ['index.html', 'manifest.json', 'browserconfig.xml', 'image-512.png', 'v3/index.html'].includes(relative) || /^(?:v3\/)?(?:assets|css|js)\//.test(relative);
+      const allowed = ['index.html', 'manifest.json', 'browserconfig.xml', 'image-512.png', 'v3/index.html'].includes(relative) || /^(?:assets|css|js)\//.test(relative) || /^v3\/[\w./-]+\.(?:css|js)$/.test(relative);
       const target = path.resolve(ROOT, relative);
       if (!allowed || !target.startsWith(ROOT + path.sep) || relative.split('/').some(part => part.startsWith('.') || part.includes('\\'))) {
         res.writeHead(404).end('Not found'); return;

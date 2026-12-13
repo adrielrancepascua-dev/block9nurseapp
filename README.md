@@ -24,6 +24,21 @@
 - **Dashboard (Faculty):** [nursepath-dashboard.vercel.app](https://nursepath-dashboard.vercel.app/)
 - **User Guide:** [USER_GUIDE.md](USER_GUIDE.md)
 - **IPOPHL Copyright:** Registered April 8, 2026 — Class N Computer Program
+- **v3 preview:** [block9nurseapp.vercel.app/v3/](https://block9nurseapp.vercel.app/v3/)
+
+---
+
+## NursePath v3 (preview)
+
+A smaller, calmer shell at `/v3/`, built on the same content files in `/assets`. Three tabs:
+
+- **Today**: ten PNLE items a day, a day streak, missed items that come back the next day (spaced review), and a readiness bar for each MedSurg area. Optional PNLE date countdown.
+- **Duty**: one search over IV drugs, OTC drugs, labs, abbreviations and sizes, forgiving of small spelling slips. Six calculators (IV flow rate, BMI, AOG/EDD, pediatric dose, GCS, APGAR). **Make drug study** turns any IV or OTC entry into a drug-study draft in the usual CI format, ready to copy or print.
+- **Me**: name, PNLE date, theme, stats, reset.
+
+No sign-in, and nothing leaves the phone. Progress is stored under the `np3_v1` localStorage key. Not yet in v3: vital-signs interpretation, Braden, Rule of Nines (use the current app for those), and progress sync.
+
+Plain HTML, CSS and ES modules with no build step. Code: `v3/js/` (`practice.js` scheduling and streak, `reference.js` search and drug study, `calc.js` calculators, `app.js` screens). Test: `node tests/v3-browser.cjs`.
 
 ---
 
