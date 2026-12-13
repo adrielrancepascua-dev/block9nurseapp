@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NursePath</title>
+  <meta name="description" content="Daily PNLE practice and a pocket duty reference for Filipino nursing students. Works offline.">
+  <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1615" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+  <link rel="stylesheet" href="/v3/app.css">
+  <script>
+    // Apply the saved theme before first paint so there is no flash.
+    try {
+      var p = (JSON.parse(localStorage.getItem('np3_v1') || '{}').prefs || {}).theme;
+      if (p === 'light' || p === 'dark') document.documentElement.dataset.theme = p;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#view">Skip to content</a>
+  <main id="view" class="view" tabindex="-1" aria-live="polite"></main>
+
+  <nav class="tabbar" aria-label="Main">
+    <a href="#/today" data-tab="today">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>
+      <span>Today</span>
+    </a>
+    <a href="#/duty" data-tab="duty">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M9 5V3h6v2M12 10v6M9 13h6"/></svg>
+      <span>Duty</span>
+    </a>
+    <a href="#/me" data-tab="me">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      <span>Me</span>
+    </a>
+  </nav>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-scrim" data-close></div>
+    <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div id="sheet-body"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="/v3/js/app.js"></script>
+</body>
+</html>

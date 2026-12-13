@@ -24,25 +24,26 @@ The dashboard needs a Supabase project that receives events from the PWA:
 |----------|---------|
 | `VITE_SUPABASE_URL` | Your Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | Supabase anon (public) key |
-| `VITE_ADMIN_PASSWORD` | Password you share only with authorized faculty |
 
 Create `.env.local` in the dashboard project root for local runs (see `README.md`). On **Vercel** or similar, set the same names in the project settings and redeploy.
 
 **Security**
 
 - Never commit `.env.local` or real keys to git.
-- Change the default dev password (`admin`) before any shared or production URL goes live.
-- The dashboard uses the **anon** key; access is gated by your **RLS policies** and the dashboard password. Ensure `usage_events` has appropriate `SELECT` policies for the anon role if charts stay empty (see main PWA README SQL section).
+- Faculty sign in with Google through Supabase Auth. Only emails listed in `public.faculty_admins` can read usage data. The database enforces this, not the browser.
+- Run `supabase/2026-12-lock-down-student-data.sql` once. It removes the old anon `SELECT` access to student emails.
+- Add faculty: `insert into public.faculty_admins(email) values ('name@school.edu.ph');` (lowercase).
+- In Supabase → Authentication → URL Configuration, add the dashboard URL to the redirect allow list.
 
 ---
 
 ## 3. Signing in
 
 1. Open your deployed dashboard URL (or `npm run dev` locally).
-2. Enter the **admin password** configured in `VITE_ADMIN_PASSWORD`.
-3. The session is stored in the browser until you **log out** or clear site data.
+2. Tap **Continue with Google** and use the account the coordinator added to the faculty list.
+3. If the screen says your account is not on the list, ask the coordinator to add it.
 
-If login works but all metrics are zero, verify Supabase URL/key, table name, and RLS `SELECT` policy.
+If sign-in works but all metrics are zero, check that the PWA and dashboard use the same Supabase project.
 
 ---
 
@@ -90,7 +91,7 @@ Use this for **offline analysis**, sharing with a statistician, or records reten
 
 1. Confirm PWA and dashboard point to the **same** Supabase project.
 2. Run or verify SQL from the **main NursePath README** (`usage_events`, indexes, RLS).
-3. Set a **strong** `VITE_ADMIN_PASSWORD` on production.
+3. Run `supabase/2026-12-lock-down-student-data.sql` and add faculty emails to `faculty_admins`.
 4. After a pilot wave, **download exports** before trimming old rows if you use retention limits.
 
 ---

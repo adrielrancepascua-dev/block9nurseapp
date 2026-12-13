@@ -689,7 +689,7 @@ q(
         "Encourage large volumes of oral fluids",
         "Monitor breath sounds and SpO₂",
         "Prepare for diuretic and vasodilator therapy as ordered",
-        "Ignore weight changes",
+        "Place the client flat with legs elevated",
     ],
     [0, 2, 3],
     [
@@ -697,7 +697,7 @@ q(
         "Fluid restriction/restriction of excess intake is usual — large volumes worsen edema.",
         "Ongoing respiratory monitoring is essential.",
         "Diuretics and vasodilators are cornerstone therapy.",
-        "Daily weights track fluid status.",
+        "Lying flat increases venous return and worsens pulmonary congestion.",
     ],
 )
 q(
@@ -1147,7 +1147,7 @@ fluids_items = [
             "Daily weight",
             "Intake and output",
             "Breath sounds",
-            "Ignore edema",
+            "Pupil response to light",
             "Jugular venous distention",
         ],
         [0, 1, 2, 4],
@@ -1155,7 +1155,7 @@ fluids_items = [
             "Weight tracks fluid retention.",
             "I&O documents balance.",
             "Lungs reveal pulmonary congestion.",
-            "Edema must be assessed.",
+            "Pupil response reflects neurologic status, not fluid balance.",
             "JVD reflects volume status.",
         ],
     ),
@@ -1334,14 +1334,14 @@ periop_items = [
         [
             "Stop infusion and remove or restart line per protocol",
             "Apply heat pack and increase rate",
-            "Ignore until patient complains more",
+            "Flush the line to check patency, then continue",
             "Push IV potassium through infiltrated site",
         ],
         0,
         [
             "Stop irritant infusion to limit tissue damage.",
             "Heat and increased rate worsen infiltration.",
-            "Early intervention prevents necrosis.",
+            "Flushing pushes more fluid into the tissue; stop the infusion first.",
             "Never push meds through infiltrated line.",
         ],
     ),

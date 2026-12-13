@@ -21,13 +21,13 @@ function createPreviewServer() {
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       const relative = pathname.replace(/^\/+/, '') || 'index.html';
-      const allowed = ['index.html', 'manifest.json', 'browserconfig.xml', 'image-512.png', 'frontend/index.html'].includes(relative) || /^(?:frontend\/)?(?:assets|css|js)\//.test(relative);
+      const allowed = ['index.html', 'manifest.json', 'browserconfig.xml', 'image-512.png', 'v3/index.html'].includes(relative) || /^(?:assets|css|js)\//.test(relative) || /^v3\/[\w./-]+\.(?:css|js)$/.test(relative);
       const target = path.resolve(ROOT, relative);
       if (!allowed || !target.startsWith(ROOT + path.sep) || relative.split('/').some(part => part.startsWith('.') || part.includes('\\'))) {
         res.writeHead(404).end('Not found'); return;
       }
       let body = await fs.readFile(target);
-      if (relative === 'index.html' || relative === 'frontend/index.html') {
+      if (relative === 'index.html' || relative === 'v3/index.html') {
         body = Buffer.from(body.toString('utf8').replace(/<head\b[^>]*>/i, match => match + PREVIEW_SCRIPT).replace(/<title>(.*?)<\/title>/i, '<title>[LOCAL PREVIEW] $1</title>'));
       }
       res.setHeader('Content-Type', (MIME[path.extname(target)] || 'application/octet-stream') + (['.html', '.css', '.js', '.json'].includes(path.extname(target)) ? '; charset=utf-8' : ''));
