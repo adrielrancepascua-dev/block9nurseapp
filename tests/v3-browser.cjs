@@ -88,6 +88,24 @@ async function answer(page, { right }) {
     await page.fill('#iv-hrs', '8');
     assert.match(await page.textContent('[data-calc-out]'), /42 gtt\/min/);
 
+    await page.keyboard.press('Escape');
+
+    // AOG: LMP 2026-04-03 checked on 2026-12-13 is 36w 2d, EDD Jan 8 2027, with milestones.
+    await page.click('[data-calc-open="aog"]');
+    await page.fill('#aog-lmp', '2026-04-03');
+    await page.fill('#aog-on', '2026-12-13');
+    const aog = await page.textContent('[data-calc-out]');
+    assert.match(aog, /36w 2d/);
+    assert.match(aog, /3rd trimester/);
+    assert.match(aog, /January 8, 2027/);
+    assert.match(aog, /26 days to go/);
+    assert.match(aog, /Key milestones/);
+    assert.match(aog, /Viability threshold/);
+    assert.match(aog, /Group B Strep/);
+    assert.match(aog, /Estimated due date/);
+    assert.doesNotMatch(aog, /Late term/);
+    await page.keyboard.press('Escape');
+
     assert.deepEqual(errors, []);
     assert.deepEqual(external, [], 'v3 makes no outside requests');
     console.log('v3: daily ten, streak, mistakes, typo search, drug study copy, and IV calculator pass offline.');

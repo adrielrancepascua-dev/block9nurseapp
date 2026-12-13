@@ -21,6 +21,45 @@ const segValue = (root, id) => {
   return on ? Number(on.dataset.v) : NaN;
 };
 
+const localDate = (value) => {
+  if (!value) { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  const [y, m, d] = value.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+
+// Key pregnancy milestones, as listed in the current app (assets/ui-helpers.js).
+const MILESTONES = [
+  [6, 'Heartbeat detectable on ultrasound'],
+  [8, 'All major organs forming'],
+  [10, 'End of embryonic period (now fetus)'],
+  [12, 'First trimester screening (NT scan)'],
+  [13, 'Second trimester begins'],
+  [16, 'Quickening (may feel movement)'],
+  [18, 'Anomaly scan (18–22 weeks)'],
+  [24, 'Viability threshold'],
+  [27, 'Third trimester begins'],
+  [28, 'GDM screening / Anti-D if Rh negative'],
+  [32, 'Growth scan recommended'],
+  [34, 'Group B Strep screening (35–37 wks)'],
+  [37, 'Early term (safe for delivery)'],
+  [39, 'Full term'],
+  [40, 'Estimated due date'],
+  [41, 'Late term: monitoring recommended'],
+  [42, 'Post-term: induction usually recommended']
+];
+
+function milestonesHtml(lmp, weeks) {
+  // Passed milestones, plus anything coming up in the next four weeks.
+  const rows = MILESTONES.filter(([wk]) => weeks >= wk - 4).map(([wk, name]) => {
+    const date = new Date(lmp.getFullYear(), lmp.getMonth(), lmp.getDate() + wk * 7)
+      .toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+    const done = weeks >= wk;
+    return `<li class="${done ? 'done' : 'soon'}"><span class="mark" aria-hidden="true">${done ? '✓' : '○'}</span>
+      <span class="what">${esc(name)}<span class="sr">${done ? ' (passed)' : ' (coming up)'}</span></span><span class="when num">wk ${wk} · ${date}</span></li>`;
+  }).join('');
+  return rows ? `<div class="milestones"><p class="eyebrow">Key milestones</p><ul>${rows}</ul></div>` : '';
+}
+
 export const CALCS = [
   {
     id: 'iv', title: 'IV flow rate', blurb: 'mL/hr and gtt/min', tag: 'Most used',
@@ -46,19 +85,28 @@ export const CALCS = [
   },
   {
     id: 'aog', title: 'AOG & EDD', blurb: "Naegele's rule", tag: 'OB',
-    form: () => `<div class="field"><label for="aog-lmp">First day of LMP</label><input id="aog-lmp" type="date"></div>`,
+    form: () => `<div class="field"><label for="aog-lmp">First day of LMP</label><input id="aog-lmp" type="date"></div>
+      <div class="field"><label for="aog-on">Calculate for (leave blank for today)</label><input id="aog-on" type="date"></div>`,
     out(root) {
       const v = root.querySelector('#aog-lmp').value;
       if (!v) return waiting('Pick the first day of the last menstrual period.');
-      const [y, m, d] = v.split('-').map(Number);
-      const lmp = new Date(y, m - 1, d); const now = new Date(); now.setHours(0, 0, 0, 0);
-      const edd = new Date(y, m - 1, d + 280);
-      const days = Math.round((now - lmp) / 86400000);
-      if (days < 0) return waiting('The LMP is in the future.');
+      const lmp = localDate(v);
+      const onVal = root.querySelector('#aog-on').value;
+      const on = onVal ? localDate(onVal) : localDate();
+      const days = Math.round((on - lmp) / 86400000);
+      if (days < 0) return waiting('The LMP is after the calculation date.');
       const w = Math.floor(days / 7); const r = days % 7;
-      const tri = w < 14 ? '1st trimester' : w < 28 ? '2nd trimester' : '3rd trimester';
-      const fmt = edd.toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' });
-      return answer(`${w}w ${r}d`, `${tri} · EDD ${fmt} (LMP + 280 days)`);
+      const edd = new Date(lmp.getFullYear(), lmp.getMonth(), lmp.getDate() + 280);
+      const left = Math.round((edd - on) / 86400000);
+      // Same bands as the current app (assets/ui-helpers.js).
+      const tri = w < 13 ? ['1st trimester', 'Weeks 1–12: embryonic development, organ formation']
+        : w < 27 ? ['2nd trimester', 'Weeks 13–26: fetal growth, movement felt, viability threshold']
+          : w <= 42 ? ['3rd trimester', 'Weeks 27–40: rapid growth, lung maturation, preparation for birth']
+            : ['Post-term', 'Beyond 42 weeks: needs prompt medical evaluation'];
+      const fmt = edd.toLocaleDateString('en-PH', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
+      const due = left > 0 ? `${left} days to go` : left === 0 ? 'Due today' : `${-left} days past the EDD`;
+      return answer(`${w}w ${r}d`, `${tri[0]} · ${days} days from LMP<br>EDD ${fmt} · ${due}<br>${tri[1]}`)
+        + milestonesHtml(lmp, w);
     }
   },
   {
