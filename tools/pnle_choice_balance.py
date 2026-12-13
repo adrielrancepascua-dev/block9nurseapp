@@ -78,7 +78,7 @@ BALANCE = {
         [
             "Surgeon's preferred technique without alternatives",
             "Procedure nature, risks, benefits, and alternatives",
-            "Hospital parking, visiting hours, and room rules",
+            "Visiting hours and room rules",
             "Assigned nurse name and shift schedule only",
         ],
         None,

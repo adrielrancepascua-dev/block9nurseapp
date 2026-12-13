@@ -17,59 +17,73 @@ const Export = lazy(async () => {
   return { default: m.Export }
 })
 import { isSupabaseConfigured } from './lib/supabase'
-import { getAdminToken, setAdminToken, clearAdminToken } from './lib/supabase'
+import { supabase } from './lib/supabase'
 import { useMobile } from './lib/hooks'
 
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'admin'
+type AuthState = 'checking' | 'signed-out' | 'not-faculty' | 'faculty'
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState('overview')
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [password, setPassword] = useState('')
+  const [auth, setAuth] = useState<AuthState>('checking')
+  const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const isMobile = useMobile()
 
   useEffect(() => {
-    const token = getAdminToken()
-    if (token) {
-      setIsAuthenticated(true)
+    let cancelled = false
+
+    async function check() {
+      const { data } = await supabase.auth.getSession()
+      const session = data.session
+      if (!session) {
+        if (!cancelled) setAuth('signed-out')
+        return
+      }
+      if (!cancelled) setEmail(session.user.email || '')
+      // The database decides who is faculty (public.faculty_admins).
+      const { data: ok, error: rpcError } = await supabase.rpc('is_faculty')
+      if (cancelled) return
+      if (rpcError) {
+        setError(rpcError.message)
+        setAuth('not-faculty')
+        return
+      }
+      setAuth(ok ? 'faculty' : 'not-faculty')
+    }
+
+    check()
+    const { data: sub } = supabase.auth.onAuthStateChange(() => {
+      check()
+    })
+    return () => {
+      cancelled = true
+      sub.subscription.unsubscribe()
     }
   }, [])
 
-  const handleLogin = () => {
-    if (password === ADMIN_PASSWORD) {
-      const token = 'admin_' + Date.now()
-      setAdminToken(token)
-      setIsAuthenticated(true)
-      setPassword('')
-      setError('')
-    } else {
-      setError('Invalid password')
-      setPassword('')
-    }
+  const handleLogin = async () => {
+    setError('')
+    const { error: signInError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + window.location.pathname },
+    })
+    if (signInError) setError(signInError.message)
   }
 
-  const handleLogout = () => {
-    clearAdminToken()
+  const handleLogout = async () => {
     import('./lib/usageData').then(({ clearDashboardDataCache }) => clearDashboardDataCache())
-    setIsAuthenticated(false)
-    setPassword('')
+    await supabase.auth.signOut()
+    setAuth('signed-out')
+    setEmail('')
   }
 
-  if (!isAuthenticated) {
+  if (auth !== 'faculty') {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
         <div className="w-full max-w-sm bg-slate-800 border border-slate-700 rounded-lg p-8 space-y-6">
           <div>
             <h1 className="text-2xl font-bold text-cyan-400">NursePath</h1>
             <p className="text-slate-400 text-sm mt-1">Faculty Dashboard</p>
-          </div>
-
-          <div className="bg-slate-900 rounded p-4 border border-slate-700">
-            <p className="text-xs text-slate-400 mb-2">Admin Login</p>
-            <p className="text-sm text-slate-300">
-              Enter the admin password to access the dashboard.
-            </p>
           </div>
 
           {!isSupabaseConfigured && (
@@ -79,28 +93,42 @@ export default function App() {
             </div>
           )}
 
-          <div className="space-y-4">
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
-              placeholder="Admin password"
-              className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-            />
-            {error && <p className="text-red-400 text-sm">{error}</p>}
-            <button
-              type="button"
-              onClick={handleLogin}
-              className="w-full px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white font-medium rounded-lg transition-colors"
-            >
-              Login
-            </button>
-          </div>
+          {auth === 'checking' && (
+            <p className="text-sm text-slate-400" role="status">Checking sign-in…</p>
+          )}
 
-          <p className="text-xs text-slate-500 text-center">
-            Enter the dashboard password to continue.
-          </p>
+          {auth === 'signed-out' && (
+            <>
+              <p className="text-sm text-slate-300">
+                Sign in with the Google account your coordinator added to the faculty list.
+              </p>
+              <button
+                type="button"
+                onClick={handleLogin}
+                className="w-full px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white font-medium rounded-lg transition-colors"
+              >
+                Continue with Google
+              </button>
+            </>
+          )}
+
+          {auth === 'not-faculty' && (
+            <>
+              <p className="text-sm text-slate-300">
+                <span className="font-medium text-white">{email || 'This account'}</span> is not on the faculty
+                list. Ask the NursePath coordinator to add it, then sign in again.
+              </p>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white font-medium rounded-lg transition-colors"
+              >
+                Use a different account
+              </button>
+            </>
+          )}
+
+          {error && <p className="text-red-400 text-sm">{error}</p>}
         </div>
       </div>
     )

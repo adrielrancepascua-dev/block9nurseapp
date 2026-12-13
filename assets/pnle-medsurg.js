@@ -535,9 +535,9 @@
       "stem": "Informed consent for surgery requires the client to understand which element?",
       "choices": [
         "Nurse assignment only",
-        "Only the surgeon's favorite technique",
+        "The surgeon's preferred technique and instruments",
         "Nature of procedure, risks, benefits, and alternatives",
-        "Hospital parking rules"
+        "The nurse's role in witnessing the signature"
       ],
       "correctIndex": 2,
       "correctIndices": [
@@ -546,9 +546,9 @@
       "format": "single",
       "reasons": [
         "Staff assignment is not the informed consent standard.",
-        "Consent is not about surgeon preference alone.",
+        "Technique and instrument choice is the surgeon's decision, not what the client must understand to consent.",
         "Valid consent includes procedure, risks, benefits, and alternatives per surgical safety teaching.",
-        "Logistics are not the legal ethical core of informed consent."
+        "The nurse witnesses the signature, but that role is not what the client must understand."
       ],
       "topic": "oxygenation",
       "level": "normal",
@@ -1165,7 +1165,7 @@
         "Skip dental prophylaxis always",
         "Report fever, chills, new murmur; adhere to antibiotic prophylaxis when ordered",
         "Stop all antibiotics early if feeling better",
-        "Ignore IV line care"
+        "Brush hard and floss aggressively to remove all plaque"
       ],
       "correctIndex": 1,
       "correctIndices": [
@@ -1176,7 +1176,7 @@
         "High-risk clients may need prophylaxis per current orders.",
         "Fever, chills, murmur changes warrant urgent evaluation.",
         "Incomplete antibiotic courses risk resistance/treatment failure.",
-        "Line care matters for bacteremia risk."
+        "Vigorous brushing and flossing can make gums bleed and seed bacteria; gentle, regular oral care is taught."
       ],
       "topic": "heart",
       "level": "normal",
@@ -3004,10 +3004,10 @@
       "id": "periop-008",
       "stem": "Time-out (surgical safety) verifies:",
       "choices": [
-        "Only surgeon preference music",
+        "Instrument and sponge counts are complete",
         "Correct patient, site, procedure before incision",
-        "Lunch order",
-        "Billing code only"
+        "The anesthesia machine and medication check",
+        "The client's NPO status since midnight"
       ],
       "correctIndex": 1,
       "correctIndices": [
@@ -3015,10 +3015,10 @@
       ],
       "format": "single",
       "reasons": [
-        "Universal protocol/time-out confirms identity, site, procedure.",
-        "Music is irrelevant to safety pause.",
-        "Not part of timeout.",
-        "Billing is administrative later."
+        "Counts are confirmed at sign-out before closure, not at time-out.",
+        "Universal protocol/time-out confirms identity, site, and procedure before incision.",
+        "The anesthesia safety check happens at sign-in, before induction.",
+        "NPO status is verified in preop and at sign-in, before the time-out."
       ],
       "topic": "periop_iv",
       "level": "normal",
@@ -3153,7 +3153,7 @@
       "stem": "Phlebitis at IV site priority:",
       "choices": [
         "Apply tourniquet above site permanently",
-        "Ignore until line falls out",
+        "Slow the infusion and keep monitoring the site",
         "Remove or rotate line per protocol; elevate limb; warm compress if ordered",
         "Massage vigorously toward heart"
       ],
@@ -3164,7 +3164,7 @@
       "format": "single",
       "reasons": [
         "Tourniquet is not routine phlebitis care.",
-        "Continuing irritant line worsens phlebitis.",
+        "Continuing an irritant line worsens phlebitis.",
         "Discontinue/rotate and supportive care per policy.",
         "Vigorous massage can spread infection/thrombus."
       ],
@@ -3523,8 +3523,8 @@
       "stem": "OPET (outpatient surgery) discharge criteria include:",
       "choices": [
         "Drive immediately after general anesthesia alone",
-        "Ignore pain score",
-        "No instructions needed",
+        "Pain rated 8/10 after the last oral analgesic",
+        "Written instructions given to the client while still drowsy",
         "Stable vitals, voiding if required, responsible adult if ordered, understood teaching"
       ],
       "correctIndex": 3,
@@ -3534,8 +3534,8 @@
       "format": "single",
       "reasons": [
         "Driving after GA is unsafe initially.",
-        "Pain must be controlled/managed.",
-        "Teaching is mandatory.",
+        "Pain must be controlled before discharge; 8/10 is not controlled.",
+        "Teaching must be understood; give it to the responsible adult while the client is drowsy.",
         "Stable ABCs, voiding, escort, and teaching are standard OPET discharge anchors."
       ],
       "topic": "periop_iv",
@@ -5679,7 +5679,7 @@
         "Monitor breath sounds and SpO\u2082",
         "Administer oxygen and position upright",
         "Encourage large volumes of oral fluids",
-        "Ignore weight changes"
+        "Place the client flat with legs elevated"
       ],
       "correctIndex": 2,
       "correctIndices": [
@@ -5693,7 +5693,7 @@
         "Ongoing respiratory monitoring is essential.",
         "Upright position and oxygen improve work of breathing.",
         "Fluid restriction/restriction of excess intake is usual \u2014 large volumes worsen edema.",
-        "Daily weights track fluid status."
+        "Lying flat increases venous return and worsens pulmonary congestion."
       ],
       "topic": "heart",
       "level": "hard",
@@ -6658,7 +6658,7 @@
       "choices": [
         "Jugular venous distention",
         "Breath sounds",
-        "Ignore edema",
+        "Pupil response to light",
         "Daily weight",
         "Intake and output"
       ],
@@ -6673,7 +6673,7 @@
       "reasons": [
         "JVD reflects volume status.",
         "Lungs reveal pulmonary congestion.",
-        "Edema must be assessed.",
+        "Pupil response reflects neurologic status, not fluid balance.",
         "Weight tracks fluid retention.",
         "I&O documents balance."
       ],
@@ -7074,7 +7074,7 @@
       "choices": [
         "Apply heat pack and increase rate",
         "Push IV potassium through infiltrated site",
-        "Ignore until patient complains more",
+        "Flush the line to check patency, then continue",
         "Stop infusion and remove or restart line per protocol"
       ],
       "correctIndex": 3,
@@ -7085,7 +7085,7 @@
       "reasons": [
         "Heat and increased rate worsen infiltration.",
         "Never push meds through infiltrated line.",
-        "Early intervention prevents necrosis.",
+        "Flushing pushes more fluid into the tissue; stop the infusion first.",
         "Stop irritant infusion to limit tissue damage."
       ],
       "topic": "periop_iv",

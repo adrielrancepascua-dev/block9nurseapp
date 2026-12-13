@@ -456,8 +456,8 @@ def build_exam_hard_pack(mk_exam):
         mk_exam(
             "exam-hard-035",
             'Which interventions should the nurse include for a client with acute decompensated heart failure and pulmonary edema? Select all that apply.',
-            ['Administer oxygen and position upright', 'Encourage large volumes of oral fluids', 'Monitor breath sounds and SpO₂', 'Prepare for diuretic and vasodilator therapy as ordered', 'Ignore weight changes'],
-            ['Upright position and oxygen improve work of breathing.', 'Fluid restriction/restriction of excess intake is usual — large volumes worsen edema.', 'Ongoing respiratory monitoring is essential.', 'Diuretics and vasodilators are cornerstone therapy.', 'Daily weights track fluid status.'],
+            ['Administer oxygen and position upright', 'Encourage large volumes of oral fluids', 'Monitor breath sounds and SpO₂', 'Prepare for diuretic and vasodilator therapy as ordered', 'Place the client flat with legs elevated'],
+            ['Upright position and oxygen improve work of breathing.', 'Fluid restriction/restriction of excess intake is usual — large volumes worsen edema.', 'Ongoing respiratory monitoring is essential.', 'Diuretics and vasodilators are cornerstone therapy.', 'Lying flat increases venous return and worsens pulmonary congestion.'],
             topic="heart",
             typ="nclex_sata",
             source=SRC,
@@ -798,8 +798,8 @@ def build_exam_hard_pack(mk_exam):
         mk_exam(
             "exam-hard-061",
             'Which assessments support monitoring of fluid balance in heart failure? Select all that apply.',
-            ['Daily weight', 'Intake and output', 'Breath sounds', 'Ignore edema', 'Jugular venous distention'],
-            ['Weight tracks fluid retention.', 'I&O documents balance.', 'Lungs reveal pulmonary congestion.', 'Edema must be assessed.', 'JVD reflects volume status.'],
+            ['Daily weight', 'Intake and output', 'Breath sounds', 'Pupil response to light', 'Jugular venous distention'],
+            ['Weight tracks fluid retention.', 'I&O documents balance.', 'Lungs reveal pulmonary congestion.', 'Pupil response reflects neurologic status, not fluid balance.', 'JVD reflects volume status.'],
             topic="fluids_abg",
             typ="nclex_sata",
             source=SRC,
@@ -943,8 +943,8 @@ def build_exam_hard_pack(mk_exam):
         mk_exam(
             "exam-hard-072",
             'IV infiltration noted with cool skin and edema at site. First action:',
-            ['Stop infusion and remove or restart line per protocol', 'Apply heat pack and increase rate', 'Ignore until patient complains more', 'Push IV potassium through infiltrated site'],
-            ['Stop irritant infusion to limit tissue damage.', 'Heat and increased rate worsen infiltration.', 'Early intervention prevents necrosis.', 'Never push meds through infiltrated line.'],
+            ['Stop infusion and remove or restart line per protocol', 'Apply heat pack and increase rate', 'Flush the line to check patency, then continue', 'Push IV potassium through infiltrated site'],
+            ['Stop irritant infusion to limit tissue damage.', 'Heat and increased rate worsen infiltration.', 'Flushing pushes more fluid into the tissue; stop the infusion first.', 'Never push meds through infiltrated line.'],
             topic="periop_iv",
             typ="prioritization",
             source=SRC,

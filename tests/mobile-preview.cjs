@@ -28,6 +28,6 @@ test('Preview uses an isolated test identity and blocks backend connections', as
     assert.equal((await fetch(`${base}/.git/config`)).status, 404);
     assert.equal((await fetch(`${base}/tools/mobile-preview.cjs`)).status, 404);
     assert.equal((await fetch(`${base}/js/script-3.js`)).status, 200);
-    assert.match(await (await fetch(`${base}/frontend/index.html`)).text(), /id="nursepath-local-preview"/);
+    assert.match(await (await fetch(`${base}/v3/index.html`)).text(), /id="nursepath-local-preview"/);
   } finally { await new Promise(resolve => server.close(resolve)); }
 });

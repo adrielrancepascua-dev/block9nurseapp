@@ -81,15 +81,3 @@ export function formatDuration(ms: number | null): string {
   if (minutes > 0) return `${minutes}m ${seconds % 60}s`
   return `${seconds}s`
 }
-
-export function getAdminToken(): string | null {
-  return localStorage.getItem('np_admin_token')
-}
-
-export function setAdminToken(token: string) {
-  localStorage.setItem('np_admin_token', token)
-}
-
-export function clearAdminToken() {
-  localStorage.removeItem('np_admin_token')
-}
